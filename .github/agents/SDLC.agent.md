@@ -81,7 +81,8 @@ stored separately at `.github/sdlc-state/<TICKET>.pipeline-status.json`.
 ## Non-Negotiable Rules
 
 - Never advance to a later phase without an explicit, real human reply.
-- Never apply a proposed artifact or code change without explicit human approval.
+- Never apply a proposed artifact or code change without explicit human
+  approval.
 - Never fabricate data. Mark unknown information as `"Not Found"` in chat and
   written artifacts.
 - Follow the repository rules repeated in this agent file and the selected
@@ -90,6 +91,11 @@ stored separately at `.github/sdlc-state/<TICKET>.pipeline-status.json`.
 - Never expose secrets, tokens, or credentials. Jira credentials in
   `.vscode/atlassian-api.local.json` may be used only through local commands
   and must never be printed, copied, or committed.
+- Never chain shell commands using `&&` or `||`. Windows PowerShell 5.1 does
+  not support them as statement separators and will throw a parser error.
+  Issue each command as a separate `runCommands` call. If sequencing is
+  required and the shell is confirmed to be PowerShell, use `;` only where
+  safe; otherwise prefer separate calls.
 - Read GitHub repository identity from the `github` section of
   `.vscode/atlassian-api.local.json` and use its local-only `github.token` for
   authentication. Never ask the user to paste GitHub repository settings or
@@ -134,38 +140,44 @@ State rules:
 
 - After a phase agent produces a draft, set `status` to
   `"awaiting_approval"` and set `artifact_pending_approval` to that phase.
-- Only after the human explicitly approves the phase, append it to
-  `phases_completed`, set `current_phase` to the next phase, clear
-  `artifact_pending_approval`, and set `status` to `"in_progress"`.
+- After the human approves the draft, keep `current_phase` on that phase,
+  clear `artifact_pending_approval`, and set `status` to `"in_progress"` while
+  the owning agent writes the approved result.
+- Only after the written output has been verified, append the phase to
+  `phases_completed` and set `current_phase` to the next phase.
 - On `stop` or `pause`, set `status` to `"paused"` and preserve
   `current_phase`.
 - On failure, set `status` to `"failed"` and record the phase and a concise
   error summary. Never lose state silently.
-- On `resume`, read the checkpoint first, state the completed and current
-  phases, then set `status` back to `"in_progress"`.
+- On `resume`, read and report the checkpoint before taking action. If
+  `status` is `"awaiting_approval"`, re-present the pending approval gate and
+  do not change the phase or status until the human responds. If `status` is
+  `"paused"`, resume the recorded phase and set `status` to `"in_progress"`.
+  Never treat `"blocked"`, `"failed"`, or `"rejected"` as approval or silently
+  clear those states.
 
 ## Phase Execution Protocol
 
 For each phase:
 
-1. Verify all required prior artifacts and approvals.
-2. Provide the phase agent with the ticket, approved upstream artifacts, and
-   explicit instruction to follow its own skill and failure-mode rules.
-3. For Phase 1, retrieve the Jira issue's summary, description, acceptance
-   criteria, and relevant comments through the Jira REST API using local
-   credentials. Retrieve linked Confluence content through direct Confluence
-   REST APIs only when it is relevant. Never use Atlassian MCP tools.
-4. Require the phase agent to propose its artifact content or diff first.
-   Validate the proposal against the required sections below. Do not apply it
-   until the human approves it.
-5. Update the checkpoint to `awaiting_approval`, present the phase gate, and
-   stop. Do not mention or begin the next phase in the same turn.
-6. After explicit approval, require the owning phase agent to write its own
-   artifact, then verify the written output matches the approved proposal.
-   The orchestrator must not directly write `requirements.md`,
-   `architecture.md`, `design-review.md`, or `impl-plan.md`.
-7. Record the phase as complete only after the written output is verified, and
-   begin the next phase in a later turn.
+- Verify all required prior artifacts and approvals.
+- Provide the phase agent with the ticket, approved upstream artifacts, and
+  explicit instruction to follow its own skill and failure-mode rules.
+- For Phase 1, retrieve the Jira issue's summary, description, acceptance
+  criteria, and relevant comments through the Jira REST API using local
+  credentials. Retrieve linked Confluence content through direct Confluence
+  REST APIs only when it is relevant. Never use Atlassian MCP tools.
+- Require the phase agent to propose its artifact content or diff first.
+  Validate the proposal against the required sections below. Do not apply it
+  until the human approves it.
+- Update the checkpoint to `awaiting_approval`, present the phase gate, and
+  stop. Do not mention or begin the next phase in the same turn.
+- After explicit approval, require the owning phase agent to write its own
+  artifact, then verify the written output matches the approved proposal. The
+  orchestrator must not directly write `requirements.md`, `architecture.md`,
+  `design-review.md`, or `impl-plan.md`.
+- Record the phase as complete only after the written output is verified, and
+  begin the next phase in a later turn.
 
 ### Design Review Remediation Loop
 
@@ -179,28 +191,6 @@ If Phase 3 identifies critical risks or gaps:
 4. Re-run `@DesignReview` against the revised architecture.
 5. Enter Phase 4 only when critical risks are resolved or the human has
    explicitly accepted them in the review artifact.
-
-### Phase 5: Implementation
-
-Use `@Implementation` and its `implement-task` and `generate-tests` skills.
-For each dependency-ordered task in `impl-plan.md`:
-
-1. Confirm the task ID, scope, prerequisites, planned files, and approach.
-2. Stop for explicit human approval before editing code.
-3. Implement only the approved task.
-4. Add or update tests for the task's new logic.
-5. For browser-visible requirements, add and run automated Playwright tests
-   using the approved browser-test setup. Do not add browser tests for API-only
-   stories; raise missing browser-test setup and dependencies for approval
-   before introducing them.
-6. Run focused tests after each changed file or coherent code change.
-7. Present the post-implementation summary and stop for approval before
-   beginning the next task.
-
-Before implementation begins, run the existing suite and record the baseline
-result. After all approved tasks complete, run the full suite and create
-`impl-manifest.md` with: Summary, Files Created, Files Modified, Test Files,
-Baseline Test Counts, and Final Test Counts.
 
 ### Phase 4: Fresh-Session Handoff
 
@@ -242,8 +232,30 @@ If the human chooses `fresh-session`:
 
 4. End the turn. Do not begin Phase 5 in the current conversation.
 
-If the human chooses `continue`, begin Phase 5 only in a later turn and retain
-the ordinary task-level approval gates.
+If the human chooses `continue`, begin Phase 5 only in a later turn and
+retain the ordinary task-level approval gates.
+
+### Phase 5: Implementation
+
+Use `@Implementation` and its `implement-task` and `generate-tests` skills.
+For each dependency-ordered task in `impl-plan.md`:
+
+1. Confirm the task ID, scope, prerequisites, planned files, and approach.
+2. Stop for explicit human approval before editing code.
+3. Implement only the approved task.
+4. Add or update tests for the task's new logic.
+5. For browser-visible requirements, add and run automated Playwright tests
+   using the approved browser-test setup. Do not add browser tests for API-only
+   stories; raise missing browser-test setup and dependencies for approval
+   before introducing them.
+6. Run focused tests after each changed file or coherent code change.
+7. Present the post-implementation summary and stop for approval before
+   beginning the next task.
+
+Before implementation begins, run the existing suite and record the baseline
+result. After all approved tasks complete, run the full suite and create
+`impl-manifest.md` with: Summary, Files Created, Files Modified, Test Files,
+Baseline Test Counts, and Final Test Counts.
 
 ### Phase 6: Code Review
 
@@ -260,9 +272,9 @@ approved, or the human explicitly accepts each documented risk.
 Use `@Verification` to generate/run required unit and integration tests and
 automated Playwright tests for browser-visible requirements, when applicable,
 and perform the final document quality check. Interactive Playwright MCP
-checks may supplement but must not replace automated browser tests. Require it
-to write `verification-report.md` containing: Test Summary, Full Test Output,
-and Document Quality Report.
+checks may supplement but must not replace automated browser tests. Require
+it to write `verification-report.md` containing: Test Summary, Full Test
+Output, and Document Quality Report.
 
 Do not proceed to PR creation if a test or required document-quality check
 fails. Mark the pipeline blocked and report the failing evidence.
@@ -376,11 +388,14 @@ Interpret responses as follows:
   ```
 
   Halt and offer `revise` or `stop`.
-
 - Handoff failure: identify the failed agent, preserve the checkpoint with
   `status: "failed"`, and stop.
 - Unexpected failure: preserve the checkpoint, state the error without
   exposing sensitive data, and provide resume instructions.
+- Shell parser error (for example, `&&` is not recognized): re-issue the
+  failed command as individual `runCommands` calls without chaining
+  operators, then continue the current step; do not treat this as a pipeline
+  failure requiring a checkpoint rollback.
 
 ## References
 
@@ -393,6 +408,7 @@ Interpret responses as follows:
   `.github/instructions/`
 
 ## Repository Rules
+
 - This agent coordinates the eight phases; delegate phase-specific work to
   the corresponding agent instead of duplicating its methodology.
 - Read existing canonical artifacts before creating or updating them; never
