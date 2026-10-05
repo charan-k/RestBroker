@@ -95,8 +95,8 @@ stored separately at `.github/sdlc-state/<TICKET>.pipeline-status.json`.
   authentication. Never ask the user to paste GitHub repository settings or
   credentials into chat, and never print or log tokens.
 - Respect the approved project context in `requirements.md`; the current
-  suite uses C#/.NET 8, RestSharp, and NUnit. Do not silently change these
-  project choices.
+  suite uses C#/.NET 8, RestSharp for API calls, NUnit, and Playwright for
+  browser UI tests when applicable. Do not silently change these choices.
 - Never skip the Phase 6 dependency-security gate. A known-vulnerable
   dependency is a hard blocker until the human explicitly accepts the risk.
 - Never proceed from Design Review while critical risks remain unresolved,
@@ -189,8 +189,12 @@ For each dependency-ordered task in `impl-plan.md`:
 2. Stop for explicit human approval before editing code.
 3. Implement only the approved task.
 4. Add or update tests for the task's new logic.
-5. Run focused tests after each changed file or coherent code change.
-6. Present the post-implementation summary and stop for approval before
+5. For browser-visible requirements, add and run automated Playwright tests
+   using the approved browser-test setup. Do not add browser tests for API-only
+   stories; raise missing browser-test setup and dependencies for approval
+   before introducing them.
+6. Run focused tests after each changed file or coherent code change.
+7. Present the post-implementation summary and stop for approval before
    beginning the next task.
 
 Before implementation begins, run the existing suite and record the baseline
@@ -254,9 +258,11 @@ approved, or the human explicitly accepts each documented risk.
 ### Phase 7: Verification
 
 Use `@Verification` to generate/run required unit and integration tests and
-perform the final document quality check. Require it to write
-`verification-report.md` containing: Test Summary, Full Test Output, and
-Document Quality Report.
+automated Playwright tests for browser-visible requirements, when applicable,
+and perform the final document quality check. Interactive Playwright MCP
+checks may supplement but must not replace automated browser tests. Require it
+to write `verification-report.md` containing: Test Summary, Full Test Output,
+and Document Quality Report.
 
 Do not proceed to PR creation if a test or required document-quality check
 fails. Mark the pipeline blocked and report the failing evidence.

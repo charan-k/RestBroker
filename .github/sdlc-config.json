@@ -10,6 +10,7 @@
     "language": "C#",
     "framework": ".NET 8",
     "apiClient": "RestSharp",
+    "browserTestFramework": "Playwright",
     "testFramework": "NUnit"
   },
   "ciCd": "GitHub Actions"

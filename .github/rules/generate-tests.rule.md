@@ -11,6 +11,10 @@
   exists, explain why and do not create placeholder tests.
 - Cover applicable happy paths, empty/missing inputs, boundary values,
   `Not Found` data, invalid input, failures, and integration behavior.
+- For approved browser-visible requirements, create or update automated
+  Playwright coverage using the approved browser-test setup. If no setup is
+  established, request approval for the needed setup and dependencies before
+  adding them; do not substitute interactive MCP checks for test files.
 - Follow existing test naming and folder conventions. Do not mock away the
   condition a test claims to verify. Give each test a descriptive name.
 - Before changing tests, follow the Implementation agent's approval gate.

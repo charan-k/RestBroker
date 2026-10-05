@@ -20,6 +20,10 @@ Implementation Agent; reused by Verification Agent
    and do not create placeholder tests.
 6. Cover applicable happy paths, empty/missing inputs, boundary values,
    `Not Found` data, invalid input, failures, and integration behavior.
+   For approved browser-visible requirements, create or update automated
+   Playwright coverage using the approved browser-test setup. If no setup is
+   established, request approval for the needed setup and dependencies before
+   adding them; do not substitute interactive MCP checks for test files.
 7. Follow existing test naming and folder conventions. Do not mock away the
    condition a test claims to verify. Give each test a descriptive name.
 8. Obtain human approval before modifying test files.

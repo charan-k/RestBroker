@@ -1,7 +1,7 @@
 ---
 name: Verification
 description: 'Generates and runs comprehensive test suite; validates output document quality'
-tools: ['codebase', 'editFiles', 'runCommands', 'runTests', 'findTestFiles']
+tools: ['codebase', 'editFiles', 'runCommands', 'runTests', 'findTestFiles', 'playwright/*']
 ---
 
 # Verification Agent

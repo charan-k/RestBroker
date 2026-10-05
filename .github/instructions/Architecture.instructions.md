@@ -15,9 +15,9 @@ description: Use for architecture design and architecture.md work with the Archi
   from the approved requirements.
 - Mark unresolved facts exactly as `Not Found`; do not invent requirements or
   system behavior.
-- Preserve approved project choices: C#/.NET 8, RestSharp, and NUnit, unless
-  requirements are explicitly changed. Keep credentials external and out of
-  source, committed configuration, diagrams, and logs.
+- Preserve approved project choices: C#/.NET 8, RestSharp for API calls, and
+  NUnit. Use Playwright for browser UI tests when applicable. Keep credentials
+  external and out of source, committed configuration, diagrams, and logs.
 - Present the proposed architecture and exact document changes. Wait for
   explicit human approval before editing.
 - Do not implement code. Any architecture revision requested during Design

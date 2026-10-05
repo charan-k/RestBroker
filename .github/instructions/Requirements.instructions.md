@@ -14,8 +14,12 @@ description: Use for requirements elicitation and requirements.md work with the 
   when clarification is needed.
 - Mark unresolved or unavailable information exactly as `Not Found`.
 - Write measurable, testable acceptance criteria. For this project, honor the
-  approved C#/.NET 8, RestSharp, NUnit, Restful Booker, and GitHub Actions
-  context unless the user changes it.
+  approved C#/.NET 8, RestSharp API client, NUnit, Restful Booker, and GitHub
+  Actions context. Use Playwright for browser UI acceptance criteria when the
+  story includes browser-visible behavior.
+- When a story changes browser-visible behavior, include measurable UI
+  acceptance criteria that can be verified in a browser. Do not add browser
+  scope to API-only stories.
 - Present proposed content and wait for explicit human approval before editing.
   Do not commit unless separately requested and approved.
 - Never include secrets, tokens, or credentials in documents or output.

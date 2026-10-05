@@ -15,10 +15,17 @@ description: Use for dependency-ordered implementation planning with the Plannin
 - For each task include scope, dependencies, priority, complexity, and blocked
   status. Add completion/test expectations when supported by the source
   artifacts.
+- For browser-visible behavior in the approved requirements, plan automated
+  Playwright coverage as part of the relevant implementation task or a
+  dependency-ordered test task. Use the approved browser-test setup; if none is
+  established, identify the required setup and dependencies explicitly for
+  approval rather than silently introducing them. Do not add browser tests for
+  API-only stories.
 - Mark undetermined information exactly as `Not Found`. Do not invent scope,
   estimates, dependencies, or technical decisions.
 - Include explicit blocked tasks and their blockers.
 - Present the proposed plan and wait for explicit human approval before
   writing. Do not implement code or change approved architecture.
-- Preserve the approved C#/.NET 8, RestSharp, and NUnit stack unless the
-  requirements are explicitly revised.
+- Preserve the approved C#/.NET 8, RestSharp API client, and NUnit stack unless
+  the requirements are explicitly revised. Use Playwright for browser UI tests
+  when applicable.

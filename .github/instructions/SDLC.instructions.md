@@ -22,8 +22,9 @@ description: Use for end-to-end Jira SDLC coordination with the SDLC custom agen
   output, source code, or reports. This file must remain Git-ignored. If
   required settings or authentication are unavailable, report `Not Found`
   without requesting the token in chat.
-- Preserve the approved .NET 8, C#, RestSharp, and NUnit project context unless
-  approved requirements change it.
+- Preserve the approved .NET 8, C#, RestSharp API client, and NUnit project
+  context unless approved requirements change it. Use Playwright for browser
+  UI tests when applicable.
 - Enforce prerequisite artifacts, approval state, test evidence, code-review
   blockers, and verification results. Do not proceed to PR with failed tests
   or unresolved blockers absent explicit human risk acceptance.
