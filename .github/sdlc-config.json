@@ -1,8 +1,9 @@
 {
   "orgName": "EPAM",
   "git": {
-    "host": "git.epam.com",
-    "organization": "aicoe"
+    "host": "github.com",
+    "organization": "charan-k",
+    "repository": "RestBroker"
   },
   "jiraPrefix": "EPMCDMETST",
   "techStack": {

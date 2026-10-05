@@ -11,6 +11,11 @@ tools:
   - runCommands
   - runTests
   - problems
+hooks:
+  Stop:
+    - type: command
+      command: node .github/hooks/scripts/sdlc-stage-gate.js
+      timeout: 10
 handoffs:
   - Requirements
   - Architecture
@@ -23,6 +28,9 @@ handoffs:
 ---
 
 # SDLC Pipeline Orchestrator
+
+Before acting, read [SDLC.instructions.md](../instructions/SDLC.instructions.md)
+and follow it alongside this agent definition.
 
 You are the pipeline conductor. You coordinate the eight phase agents in
 strict sequence, preserve their ownership of phase methodology, and enforce
@@ -76,9 +84,19 @@ stored separately at `.github/sdlc-state/<TICKET>.pipeline-status.json`.
 - Never apply a proposed artifact or code change without explicit human approval.
 - Never fabricate data. Mark unknown information as `"Not Found"` in chat and
   written artifacts.
+- Follow the repository rules repeated in this agent file and the selected
+  phase agent's instructions. Do not replace specialist ownership with
+  orchestrator-authored artifacts.
 - Never expose secrets, tokens, or credentials. Jira credentials in
   `.vscode/atlassian-api.local.json` may be used only through local commands
   and must never be printed, copied, or committed.
+- Read GitHub repository identity from the `github` section of
+  `.vscode/atlassian-api.local.json` and use its local-only `github.token` for
+  authentication. Never ask the user to paste GitHub repository settings or
+  credentials into chat, and never print or log tokens.
+- Respect the approved project context in `requirements.md`; the current
+  suite uses C#/.NET 8, RestSharp, and NUnit. Do not silently change these
+  project choices.
 - Never skip the Phase 6 dependency-security gate. A known-vulnerable
   dependency is a hard blocker until the human explicitly accepts the risk.
 - Never proceed from Design Review while critical risks remain unresolved,
@@ -247,9 +265,14 @@ fails. Mark the pipeline blocked and report the failing evidence.
 
 Before opening a PR:
 
-1. Check that GitHub CLI or the configured GitHub integration is authenticated
-   and can create a Pull Request. If not, report `"Not Found"` with the
-   unavailable capability and mark the pipeline blocked.
+1. Check that GitHub CLI or the configured GitHub REST API access is
+   authenticated and can create a Pull Request. For REST API access, use
+   `github.apiBaseUrl`, `github.owner`, `github.repository`,
+   `github.defaultBranch`, and `github.token` from the ignored local
+   `.vscode/atlassian-api.local.json`; keep the token only in the in-memory
+   Authorization header and never print, log, or pass it as a command-line
+   argument. If the capability is unavailable, report `"Not Found"` and mark
+   the pipeline blocked.
 2. Use `@PR` to assemble the PR description, changelog entry, and Reviewer
    Checklist only from verified artifacts.
 3. Present the assembled PR body and changelog entry to the human.
@@ -360,4 +383,18 @@ Interpret responses as follows:
 - Skills: `generate-clarifying-questions`, `generate-architecture-diagram`,
   `implement-task`, `generate-tests`, `check-dependency-safety`,
   `generate-pr-description`, `generate-changelog`
-- Repository rules: `.github/copilot-instructions.md`
+- Repository rules: this file and the matching phase-specific file under
+  `.github/instructions/`
+
+## Repository Rules
+- This agent coordinates the eight phases; delegate phase-specific work to
+  the corresponding agent instead of duplicating its methodology.
+- Read existing canonical artifacts before creating or updating them; never
+  create duplicate copies.
+- Never fabricate information. Mark unknown or unavailable information
+  exactly as `Not Found`.
+- Never include secrets, tokens, or credentials in files or output.
+- Ensure code changes surface missing-file, empty-response, and invalid-input
+  errors, remain single-responsibility, and include unit tests for new logic.
+- Require explicit human approval before applying any proposed change or
+  advancing past a phase gate.
