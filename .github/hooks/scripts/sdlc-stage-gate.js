@@ -3,6 +3,7 @@ const path = require("node:path");
 const { failClosed, printResult, readEvent, repositoryRoot } = require("./hook-utils");
 
 const stoppedPipelineStatuses = new Set([
+  "abandoned",
   "awaiting_approval",
   "blocked",
   "completed",
@@ -22,7 +23,12 @@ function readPipelineStates() {
     .filter((file) => file.endsWith(".pipeline-status.json"))
     .map((file) => {
       const fullPath = path.join(stateDirectory, file);
-      return JSON.parse(fs.readFileSync(fullPath, "utf8"));
+      try {
+        const contents = fs.readFileSync(fullPath, "utf8").replace(/^\uFEFF/, "");
+        return JSON.parse(contents);
+      } catch {
+        throw new Error(`Unable to read or parse SDLC checkpoint "${file}".`);
+      }
     });
 }
 
@@ -48,15 +54,6 @@ function evaluate(event, states) {
         reason:
           "Multiple SDLC checkpoints are marked in_progress. Resolve the active checkpoint " +
           "before stopping the SDLC agent.",
-      };
-    }
-
-    if (states.length === 0) {
-      return {
-        decision: "block",
-        reason:
-          "No SDLC checkpoint was found. Create the ticket checkpoint or record why the " +
-          "pipeline cannot start before stopping the SDLC agent.",
       };
     }
 

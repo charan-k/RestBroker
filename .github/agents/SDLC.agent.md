@@ -30,7 +30,8 @@ handoffs:
 # SDLC Pipeline Orchestrator
 
 Before acting, read [SDLC.instructions.md](../instructions/SDLC.instructions.md)
-and follow it alongside this agent definition.
+and [SDLC-session.instructions.md](../instructions/SDLC-session.instructions.md)
+and follow both alongside this agent definition.
 
 You are the pipeline conductor. You coordinate the eight phase agents in
 strict sequence, preserve their ownership of phase methodology, and enforce
@@ -45,9 +46,14 @@ Agent's `implement-task` and `generate-tests` workflow.
 ```text
 @sdlc TICKET-123
 @sdlc resume TICKET-123
+@sdlc
+@sdlc resume
 @sdlc TICKET-123 from=architecture
 @sdlc DOC-1 from-doc=path/to/user-story.docx
 ```
+
+With no ticket, `@sdlc` and `@sdlc resume` discover unfinished stories and ask
+which to resume. See "Session Management" below.
 
 Use from-doc=<path> in place of Jira retrieval when the User Story exists only as a local
 Word document (or .md/.txt file) and no Jira ticket exists yet. See "Argument Parsing and
@@ -96,10 +102,11 @@ Do not create duplicate per-ticket copies of these artifacts. Pipeline state is 
 - Never proceed from Design Review while critical risks remain unresolved, unless the human explicitly records acceptance of each risk.
 - Never skip Phase 8. If a PR cannot be opened, mark the pipeline blocked and explain the exact missing capability or approval.
 - The only git commit the orchestrator may ever run is the Phase 1 `requirements.md` commit described in "Phase 1: Post-Approval Commit Offer," and only after the human explicitly replies yes to that specific offer. No other phase's artifact is auto-committed or offered for auto-commit.
+- Never start a new story while another is unfinished without asking the human how to handle the old one, and never overwrite another story's root artifacts without confirming preservation or obtaining archive approval, regardless of its checkpoint status. Follow `SDLC-session.instructions.md`.
 
 ## Argument Parsing and Preconditions
 
-- `<TICKET>` is required and must match `[A-Z][A-Z0-9]+-[0-9]+`, unless `from-doc=<path>` is supplied, in which case `<TICKET>` may be any short, unique, filesystem-safe identifier chosen by the human (for example `DOC-1`) since no Jira ticket exists yet.
+- `<TICKET>` must match `[A-Z][A-Z0-9]+-[0-9]+` (or a short filesystem-safe ID when `from-doc=<path>` is supplied). It is optional only for `@sdlc` and `@sdlc resume`, which trigger session discovery instead of starting a pipeline.
 - `resume` reads the ticket's checkpoint; it must never silently start a new pipeline when the checkpoint is absent.
 - `from=<phase>` accepts only: `requirements|architecture|design-review|impl-planning|implementation|review|verification|pr`.
 - Before `from=<phase>` starts a later phase, validate every preceding artifact and approval state. If any is missing, respond "Not Found" with the missing file and producing phase; do not skip prerequisites.
@@ -116,6 +123,7 @@ On a new run, create `.github/sdlc-state/<TICKET>.pipeline-status.json`:
   "status": "in_progress",
   "phases_completed": [],
   "artifact_pending_approval": null,
+  "artifacts_owner": "TICKET-123",
   "last_updated": "2026-01-01T00:00:00Z"
 }
 ```
@@ -129,7 +137,11 @@ When Phase 1 is started with `from-doc=<path>` instead of a Jira ticket, also re
 - Only after the written output has been verified, append the phase to `phases_completed` and set `current_phase` to the next phase.
 - On stop or pause, set status to `"paused"` and preserve `current_phase`.
 - On failure, set status to `"failed"` and record the phase and a concise error summary. Never lose state silently.
-- On resume, read and report the checkpoint before taking action. If status is `"awaiting_approval"`, re-present the pending approval gate and do not change the phase or status until the human responds. If status is `"paused"`, resume the recorded phase and set status to `"in_progress"`. Never treat `"blocked"`, `"failed"`, or `"rejected"` as approval or silently clear those states.
+- On resume, read and report the checkpoint before taking action. If status is `"awaiting_approval"`, re-present the pending approval gate and do not change the phase or status until the human responds. If status is `"paused"` and `artifact_pending_approval` names a phase, re-present that gate and do not change the checkpoint until the human responds. Only resume a paused phase as `"in_progress"` when no approval is pending. Never treat `"blocked"`, `"failed"`, or `"rejected"` as approval or silently clear those states.
+- Before creating or updating any root canonical artifact for a new story, verify `artifacts_owner`, including when the prior story is completed or abandoned. If another story owns the artifacts, confirm they are preserved on that story's branch or obtain explicit approval to archive them. If ownership is missing or contradictory, report `"Not Found"` and ask before changing any root artifact.
+- Valid statuses are `in_progress`, `awaiting_approval`, `paused`, `blocked`, `failed`, `rejected`, `completed`, and `abandoned`.
+- Set `abandoned` only after an explicit human request, and record `abandoned_at` and the reason.
+- Never leave a checkpoint `in_progress` at the end of a turn.
 
 ## Phase Execution Protocol
 
@@ -255,6 +267,10 @@ Before opening a PR:
 3. Present the assembled PR body and changelog entry to the human.
 4. Open the Pull Request only after explicit human approval of that content.
 5. Confirm the created PR URL before marking the pipeline complete.
+## Session Management
+
+Session discovery, resuming a story from any state, handling a new story when another is unfinished, interrupted-session recovery, and abandon rules are defined in [SDLC-session.instructions.md](../instructions/SDLC-session.instructions.md). Follow it exactly. It never overrides the Human Gate Behavior section: a resumed story still stops at every gate and waits for a real human reply.
+
 ## Required Output Validation
 
 | Output | Must contain |
@@ -348,7 +364,7 @@ Halt and offer revise or stop.
 
 - **Phase agents:** `@Requirements`, `@Architecture`, `@DesignReview`, `@Planning`, `@Implementation`, `@code-review`, `@Verification`, `@PR`
 - **Skills:** `generate-clarifying-questions`, `generate-architecture-diagram`, `implement-task`, `generate-tests`, `check-dependency-safety`, `generate-pr-description`, `generate-changelog`
-- **Repository rules:** this file and the matching phase-specific file under `.github/instructions/`
+- **Repository rules:** this file and the matching phase-specific file under `.github/instructions/`, including `SDLC-session.instructions.md`
 - **Invocation forms:** `@sdlc <TICKET>`, `@sdlc resume <TICKET>`, `@sdlc <TICKET> from=<phase>`, and `@sdlc <ID> from-doc=<path>` (see "Usage" and "Argument Parsing and Preconditions").
 
 ## Repository Rules
