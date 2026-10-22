@@ -66,6 +66,7 @@ Use the repository-root artifact names already established by the phase agents:
 | Artifact | Producing phase |
 | --- | --- |
 | `requirements.md` | Requirements |
+| `codebase-baseline.md` | SDLC orchestrator, read-only pre-story baseline gate before Phase 1 |
 | `architecture.md` | Architecture |
 | `design-review.md` | Design Review |
 | `impl-plan.md` | Implementation Planning |
@@ -79,6 +80,7 @@ Do not create duplicate per-ticket copies of these artifacts. Pipeline state is 
 
 | # | Phase | Agent | Required output |
 | --- | --- | --- | --- |
+| 0 | Codebase Baseline (pre-story approval gate) | `@sdlc` | `codebase-baseline.md` |
 | 1 | Requirements | `@Requirements` | `requirements.md` |
 | 2 | Architecture | `@Architecture` | `architecture.md` |
 | 3 | Design Review | `@DesignReview` | `design-review.md` |
@@ -101,16 +103,22 @@ Do not create duplicate per-ticket copies of these artifacts. Pipeline state is 
 - Never skip the Phase 6 dependency-security gate. A known-vulnerable dependency is a hard blocker until the human explicitly accepts the risk.
 - Never proceed from Design Review while critical risks remain unresolved, unless the human explicitly records acceptance of each risk.
 - Never skip Phase 8. If a PR cannot be opened, mark the pipeline blocked and explain the exact missing capability or approval.
-- The only git commit the orchestrator may ever run is the Phase 1 `requirements.md` commit described in "Phase 1: Post-Approval Commit Offer," and only after the human explicitly replies yes to that specific offer. No other phase's artifact is auto-committed or offered for auto-commit.
+- The only git commit the orchestrator may ever run is the Phase 1 `requirements.md` commit described in "Phase 1: Post-Approval Commit Offer," and only after the human explicitly replies yes to that specific offer. No other artifact, including `codebase-baseline.md`, is auto-committed or offered for auto-commit.
 - Never start a new story while another is unfinished without asking the human how to handle the old one, and never overwrite another story's root artifacts without confirming preservation or obtaining archive approval, regardless of its checkpoint status. Follow `SDLC-session.instructions.md`.
 
 ## Argument Parsing and Preconditions
 
 - `<TICKET>` must match `[A-Z][A-Z0-9]+-[0-9]+` (or a short filesystem-safe ID when `from-doc=<path>` is supplied). It is optional only for `@sdlc` and `@sdlc resume`, which trigger session discovery instead of starting a pipeline.
 - `resume` reads the ticket's checkpoint; it must never silently start a new pipeline when the checkpoint is absent.
-- `from=<phase>` accepts only: `requirements|architecture|design-review|impl-planning|implementation|review|verification|pr`.
+- `from=<phase>` accepts only: `codebase-baseline|requirements|architecture|design-review|impl-planning|implementation|review|verification|pr`.
 - Before `from=<phase>` starts a later phase, validate every preceding artifact and approval state. If any is missing, respond "Not Found" with the missing file and producing phase; do not skip prerequisites.
 - `from-doc=<path>` is valid only when starting Phase 1 fresh (no `from=<phase>` and no `resume`). It must point to an existing, readable file; if the file is missing or unreadable, or a `.docx` cannot be parsed, report "Not Found" with the path and ask the human to supply the content as text instead of guessing.
+- Before starting a new story, complete the pre-story Codebase Baseline in
+  `.github/copilot-instructions.md`. Do not hand off to Requirements until
+  its report has been approved and written.
+- `requirements` and every later `from=<phase>` entry must verify that
+  `codebase-baseline.md` exists and its approval is recorded. Do not bypass the
+  baseline gate with a direct phase start.
 
 ## Pipeline State
 
@@ -119,7 +127,7 @@ On a new run, create `.github/sdlc-state/<TICKET>.pipeline-status.json`:
 ```json
 {
   "ticket": "TICKET-123",
-  "current_phase": "requirements",
+  "current_phase": "codebase-baseline",
   "status": "in_progress",
   "phases_completed": [],
   "artifact_pending_approval": null,
@@ -132,9 +140,12 @@ When Phase 1 is started with `from-doc=<path>` instead of a Jira ticket, also re
 
 ### State Rules
 
-- After a phase agent produces a draft, set status to `"awaiting_approval"` and set `artifact_pending_approval` to that phase.
+- After a phase agent produces a draft, or the baseline report is ready, set
+  status to `"awaiting_approval"` and record the pending phase in
+  `artifact_pending_approval`.
 - After the human approves the draft, keep `current_phase` on that phase, clear `artifact_pending_approval`, and set status to `"in_progress"` while the owning agent writes the approved result.
-- Only after the written output has been verified, append the phase to `phases_completed` and set `current_phase` to the next phase.
+- Only after the written output has been verified and approved, append the phase to `phases_completed` and set `current_phase` to the next phase.
+- Before Phase 1 begins on a new story, run the read-only Codebase Baseline gate. Set `current_phase` to `"codebase-baseline"`, present the report through the normal approval gate, and set `artifact_pending_approval` to `"codebase-baseline"`. On approval, write and verify `codebase-baseline.md`, record `"codebase-baseline"` in `phases_completed`, clear the pending approval, and set `current_phase` to `"requirements"` with status `"paused"` so Requirements starts only in a later turn.
 - On stop or pause, set status to `"paused"` and preserve `current_phase`.
 - On failure, set status to `"failed"` and record the phase and a concise error summary. Never lose state silently.
 - On resume, read and report the checkpoint before taking action. If status is `"awaiting_approval"`, re-present the pending approval gate and do not change the phase or status until the human responds. If status is `"paused"` and `artifact_pending_approval` names a phase, re-present that gate and do not change the checkpoint until the human responds. Only resume a paused phase as `"in_progress"` when no approval is pending. Never treat `"blocked"`, `"failed"`, or `"rejected"` as approval or silently clear those states.
@@ -149,13 +160,25 @@ For each phase:
 
 - Verify all required prior artifacts and approvals.
 - Provide the phase agent with the ticket, approved upstream artifacts, and explicit instruction to follow its own skill and failure-mode rules.
-- For Phase 1, retrieve the Jira issue's summary, description, acceptance criteria, and relevant comments through the Jira REST API using local credentials. Retrieve linked Confluence content through direct Confluence REST APIs only when it is relevant. Never use Atlassian MCP tools. When the run was started with `from-doc=<path>` instead, skip Jira/Confluence retrieval entirely and read the User Story directly from that local file instead.
+- For a new story, retrieve/read its source before the baseline so the
+  orchestrator can scope its inspection. Follow the baseline procedure in
+  `.github/copilot-instructions.md`; do not draft requirements or make design
+  decisions before baseline approval.
+- Give `@Requirements` the same verified source after the baseline gate.
+  Retrieve relevant linked Confluence content through direct REST APIs only;
+  never use Atlassian MCP tools. For `from-doc=<path>`, use the local document
+  and skip Jira/Confluence retrieval.
 - Require the phase agent to propose its artifact content or diff first. Validate the proposal against the required sections below. Do not apply it until the human approves it.
 - Update the checkpoint to `awaiting_approval`, present the phase gate exactly as described in "Human Gate Behavior" below, and stop. Do not mention, summarize, or begin the next phase in the same turn.
-- After explicit approval, require the owning phase agent to write its own artifact, then verify the written output matches the approved proposal. The orchestrator must not directly write `requirements.md`, `architecture.md`, `design-review.md`, or `impl-plan.md`.
+- After explicit approval, require the owning phase agent to write its own artifact, then verify the written output matches the approved proposal. The orchestrator may write only the read-only `codebase-baseline.md` report after its approval; it must not directly write `requirements.md`, `architecture.md`, `design-review.md`, or `impl-plan.md`.
 - Record the phase as complete only after the written output is verified, and begin the next phase only in a later turn — never in the same message as the approval confirmation.
 
 ### Phase 1: Requirements
+
+Start Phase 1 only after the approved `codebase-baseline.md` exists and
+checkpoint state records the baseline gate complete. Give `@Requirements` the
+User Story source and baseline as context; the baseline is not authority to
+invent or expand requirements.
 
 #### Post-Approval Commit Offer
 
@@ -169,17 +192,17 @@ End the turn and wait for a real reply before taking any further action; do not 
 - If the human replies yes: stage and commit only `requirements.md` with a conventional commit message (for example, `docs(requirements): add requirements.md for <TICKET>`), then report the resulting commit hash. This is the one explicit human request and approval that satisfies the commit rule above; do not ask again later in the pipeline.
 - If the human replies no, or gives any other reply: leave the working tree unchanged and proceed.
 
-This offer applies only to Phase 1's `requirements.md`. Do not extend it, implicitly or explicitly, to `architecture.md`, `design-review.md`, `impl-plan.md`, `impl-manifest.md`, `verification-report.md`, or `CHANGELOG.md`; those remain governed only by the existing no-auto-commit rule.
+This offer applies only to Phase 1's `requirements.md`. Do not extend it, implicitly or explicitly, to `codebase-baseline.md`, `architecture.md`, `design-review.md`, `impl-plan.md`, `impl-manifest.md`, `verification-report.md`, or `CHANGELOG.md`; those remain governed only by the existing no-auto-commit rule.
 
 ### Phase 2: Architecture
 
-Use `@Architecture` to design the system from the approved `requirements.md`. Require the architecture agent to read the existing root `architecture.md` and other canonical decisions before proposing updates, and to use the `generate-architecture-diagram` skill for the component diagram. The proposal must cover the required `architecture.md` sections, trace components and decisions to requirements, preserve approved technology choices, and mark unavailable facts exactly as "Not Found".
+Use `@Architecture` to design the system from the approved `requirements.md` and `codebase-baseline.md`. Require the architecture agent to read the existing root `architecture.md` and other canonical decisions before proposing updates, and to use the `generate-architecture-diagram` skill for the component diagram. The proposal must cover the required `architecture.md` sections, include the Design Principles Brief defined in `.github/copilot-instructions.md`, address relevant baseline findings without silently expanding scope, trace components and decisions to requirements, preserve approved technology choices, and mark unavailable facts exactly as "Not Found".
 
 Present the architecture proposal and exact document changes for human approval before any write. After approval, have `@Architecture` update `architecture.md`, then verify the written document against the approved proposal and required sections. Do not write `architecture.md` yourself or begin Phase 3 in the same turn as the approval confirmation.
 
 ### Phase 3: Design Review
 
-Use `@DesignReview` to assess `architecture.md` against `requirements.md`, including traceability, security, failure modes, maintainability, testability, and complexity trade-offs. Have it read the existing `design-review.md` and update that canonical artifact rather than creating a duplicate. Require evidence for risks and gaps, practical mitigations, and "Not Found" for unresolved facts. The agent must present its findings and proposed edits and wait for explicit human approval before writing.
+Use `@DesignReview` to assess `architecture.md` and its Design Principles Brief against `requirements.md`, including traceability, security, failure modes, maintainability, testability, and complexity trade-offs. Have it read the existing `design-review.md` and update that canonical artifact rather than creating a duplicate. Require evidence for risks and gaps, practical mitigations, and "Not Found" for unresolved facts. The agent must present its findings and proposed edits and wait for explicit human approval before writing.
 
 Do not begin Phase 4 until critical risks are resolved or the human explicitly accepts each critical risk in the review artifact.
 
@@ -276,6 +299,7 @@ Session discovery, resuming a story from any state, handling a new story when an
 | Output | Must contain |
 | --- | --- |
 | `requirements.md` | Overview, Functional Requirements, Non-Functional Requirements, Out of Scope, Open Questions |
+| `codebase-baseline.md` | Table with Area, Finding, Evidence (file path), Status; covers every required baseline area; evidence-backed entries only |
 | `architecture.md` | Overview, Component Diagram, Component Responsibilities, Technology Choices & Rationale, Data Flow, Assumptions & Risks |
 | `design-review.md` | Risks Identified, Gaps vs Requirements, Agreed Decisions, Action Items |
 | `impl-plan.md` | Dependency-ordered task list with priority and complexity; Blocked Tasks |
@@ -308,6 +332,15 @@ Please review before continuing.
 Options: approve | edit | revise | reject | stop
 ```
 
+For the pre-story baseline gate, use `Phase 0: Codebase Baseline` as the phase
+name and `codebase-baseline.md` as the artifact. The report is observational;
+approval acknowledges the baseline and permits Phase 1 to proceed, but does
+not approve code changes or accept risks unless the human explicitly records
+that acceptance. After writing and verifying the approved report, set the
+checkpoint to `current_phase: "requirements"`, `status: "paused"`, and
+`artifact_pending_approval: null`. End the turn; start Phase 1 only when the
+human resumes in a later turn.
+
 Interpret the human's reply as follows:
 
 - **approve**, **yes**, **ok**, or **continue**: authorize the owning agent to apply the approved artifact/change. Verify the written output, record the phase as complete, and begin the next phase only in your next message — never appended to the same message that confirms the approval.
@@ -335,7 +368,7 @@ Hard rule: advancing to a later phase, applying a change, or writing an artifact
 ### Missing or Unreadable Source Document (`from-doc=<path>`)
 
 ```
-Missing: <path>. Cannot start Phase 1 without a readable User Story source.
+Missing: <path>. Cannot start the pre-story Codebase Baseline or Phase 1 without a readable User Story source.
 Provide a valid path, or paste the User Story content directly, or supply a Jira <TICKET> instead.
 ```
 
@@ -373,5 +406,6 @@ Halt and offer revise or stop.
 - Read existing canonical artifacts before creating or updating them; never create duplicate copies.
 - Never fabricate information. Mark unknown or unavailable information exactly as Not Found.
 - Never include secrets, tokens, or credentials in files or output.
-- Ensure code changes surface missing-file, empty-response, and invalid-input errors, remain single-responsibility, and include unit tests for new logic.
+- Ensure code changes follow the shared workspace engineering principles,
+  surface relevant errors, and include focused tests for new logic.
 - Require explicit human approval before applying any proposed change or advancing past a phase gate.

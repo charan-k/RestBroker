@@ -9,7 +9,8 @@ description: Use for implementation-diff reviews with the code-review custom age
   relevant surrounding code/tests, not planning documents.
 - Check correctness, security, error handling, test coverage, clarity, DRY,
   and dependency safety. Base conclusions on evidence; distinguish confirmed
-  defects from risks and missing evidence.
+  defects from risks and missing evidence. Apply the shared code-review
+  guidance in `.github/copilot-instructions.md` to design choices.
 - Check that secrets are not exposed and that missing files, empty responses,
   invalid input, and applicable API/network errors are handled.
 - Use the dependency-safety skill on applicable .NET manifests. Do not claim a

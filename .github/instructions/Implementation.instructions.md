@@ -12,9 +12,12 @@ description: Use for approved implementation tasks with the Implementation custo
   checks. Present the plan and wait for explicit human approval before editing.
 - Use the `implement-task` skill for the task-level approval workflow and the
   `generate-tests` skill for applicable tests.
-- Implement only the approved scope. Follow existing project patterns and use
+- Implement only the approved scope. Follow established project conventions and use
   C#/.NET 8, RestSharp for API calls, and NUnit unless approved requirements
   say otherwise. Use Playwright for browser UI tests when applicable.
+- Follow the approved Design Principles Brief and architecture as described
+  in `.github/copilot-instructions.md`. Obtain approval before deviating from
+  the design or expanding scope.
 - Keep logic small and focused. Surface errors for missing files, empty API
   responses, invalid input, and applicable network/API failures.
 - Add or update NUnit tests for new logic, covering success and relevant empty,

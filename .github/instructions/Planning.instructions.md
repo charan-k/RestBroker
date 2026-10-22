@@ -10,11 +10,15 @@ description: Use for dependency-ordered implementation planning with the Plannin
 - Read `requirements.md`, `architecture.md`, and any relevant accepted
   decisions in `design-review.md`. Update the existing root `impl-plan.md`;
   do not create duplicate copies.
+- Consider relevant findings from the approved `codebase-baseline.md` when
+  defining implementation tasks, without adding unapproved scope.
 - Create small, testable tasks traceable to requirements and architecture.
   Order dependent tasks correctly and identify independent work.
 - For each task include scope, dependencies, priority, complexity, and blocked
   status. Add completion/test expectations when supported by the source
   artifacts.
+- Follow the shared Phase 4 design guidance in
+  `.github/copilot-instructions.md` when describing design work in tasks.
 - For browser-visible behavior in the approved requirements, plan automated
   Playwright coverage as part of the relevant implementation task or a
   dependency-ordered test task. Use the approved browser-test setup; if none is

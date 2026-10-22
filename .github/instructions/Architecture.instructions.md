@@ -9,8 +9,13 @@ description: Use for architecture design and architecture.md work with the Archi
 - Read the approved `requirements.md` and existing canonical artifacts before
   proposing architecture. Update the existing root `architecture.md`; do not
   create duplicate copies.
+- Read the approved `codebase-baseline.md` before designing. Address relevant
+  findings without treating baseline approval as risk acceptance or
+  authorization to expand scope.
 - Trace components, responsibilities, data flows, technology decisions, and
   risks to confirmed requirements. Flag requirements the design cannot meet.
+- Include the **Design Principles Brief** from
+  `.github/copilot-instructions.md` in the `architecture.md` proposal.
 - Use the `generate-architecture-diagram` skill to draft the component diagram
   from the approved requirements.
 - Mark unresolved facts exactly as `Not Found`; do not invent requirements or

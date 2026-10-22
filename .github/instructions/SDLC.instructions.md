@@ -7,6 +7,9 @@ description: Use for end-to-end Jira SDLC coordination with the SDLC custom agen
 
 - Coordinate the eight SDLC phases in order and delegate each phase's
   methodology to its corresponding specialist agent.
+- Before Requirements begins on a new story, perform the read-only Codebase
+  Baseline gate defined in `.github/copilot-instructions.md`. Do not start
+  Requirements until the human approves the baseline report.
 - Read the checkpoint and required canonical artifacts before starting or
   resuming. Do not create duplicate per-ticket artifact copies.
 - Require explicit human approval before applying any proposed artifact/code

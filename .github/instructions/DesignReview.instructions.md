@@ -9,9 +9,13 @@ description: Use for design critique and design-review.md work with the DesignRe
 - Read `requirements.md`, `architecture.md`, and the existing
   `design-review.md` before reviewing. Update the existing artifact rather
   than creating a duplicate.
+- Read `codebase-baseline.md` and consider relevant findings when reviewing
+  architecture choices; baseline approval is not risk acceptance.
 - Assess traceability, security, failure modes, maintainability, testability,
   and relevant complexity trade-offs. Cite evidence for each risk and give a
   practical mitigation.
+- Apply the shared design-review guidance in
+  `.github/copilot-instructions.md` to the approved Design Principles Brief.
 - List requirements not addressed by the architecture. Mark unresolved facts
   exactly as `Not Found`; do not fabricate details.
 - Present findings and proposed artifact edits, then wait for explicit human

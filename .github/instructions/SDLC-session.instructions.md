@@ -42,8 +42,8 @@ After the human chooses a story, read its checkpoint and act on its status:
 
 | Status | Action |
 |---|---|
-| `awaiting_approval` | Re-present the pending gate for the recorded phase. Change nothing until the human replies. |
-| `paused` | Report the phase and inspect `artifact_pending_approval`. If it names a phase, re-present that exact approval gate and wait without changing the checkpoint. Only when no approval is pending may the checkpoint be set to `in_progress` and that phase continued. |
+| `awaiting_approval` | Re-present the pending gate for the recorded phase, including `codebase-baseline`. Change nothing until the human replies. |
+| `paused` | Report the phase and inspect `artifact_pending_approval`. If it names a phase or `codebase-baseline`, re-present that exact approval gate and wait without changing the checkpoint. Only when no approval is pending may the checkpoint be set to `in_progress` and that phase continued. |
 | `in_progress` | Treat as an interrupted session. Follow section 4. |
 | `blocked`, `failed`, `rejected` | Report the recorded reason and offer `revise`, `retry-phase`, or `stop`. Never clear these states silently. |
 | `completed` | Report that the story is done. Offer `from=<phase>` only if the human asks to redo something. |
@@ -75,10 +75,10 @@ End the turn and wait for a real reply.
 
 ### Root artifact protection
 
-The root artifacts (`requirements.md`, `architecture.md`, and so on) hold
-only one story at a time. Before a new story creates or updates any root
-artifact, check the current `artifacts_owner`, even if that story's checkpoint
-is completed or abandoned.
+The root artifacts (`requirements.md`, `codebase-baseline.md`,
+`architecture.md`, and so on) hold only one story at a time. Before a new
+story creates or updates any root artifact, check the current
+`artifacts_owner`, even if that story's checkpoint is completed or abandoned.
 
 - If `artifacts_owner` names a different story, do not overwrite its root
   artifacts until the human confirms they are already preserved on that
@@ -103,7 +103,9 @@ A checkpoint that says `in_progress` at the start of a session means the
 previous session ended unexpectedly. Before taking any action:
 
 1. Report the checkpoint's phase and `last_updated`.
-2. Check which canonical artifacts exist and are non-empty.
+2. Check which canonical artifacts exist and are non-empty. Include
+   `codebase-baseline.md` when the recorded phase is `codebase-baseline` or
+   any later phase.
 3. Compare the two and show the human the reconciliation, for example:
    "Checkpoint: Phase 2 in_progress. architecture.md exists and is non-empty."
 4. Offer: `verify-and-continue` | `redo-phase` | `pause` | `abandon`.
@@ -124,10 +126,10 @@ previous session ended unexpectedly. Before taking any action:
 ## 6. Hard Rules
 
 - Never start a new story over an unfinished one without asking.
-- Never overwrite root artifacts owned by another story, including a
-  completed or abandoned story, without confirming preservation or obtaining
-  explicit approval to archive them. Missing ownership is `Not Found`, not
-  permission to overwrite.
+- Never overwrite root artifacts, including `codebase-baseline.md`, owned by
+  another story, including a completed or abandoned story, without confirming
+  preservation or obtaining explicit approval to archive them. Missing
+  ownership is `Not Found`, not permission to overwrite.
 - Never choose which story to resume without a real human reply.
 - Never leave a checkpoint `in_progress` at the end of a turn. Set it to
   `awaiting_approval`, `paused`, `blocked`, `failed`, `completed`, or

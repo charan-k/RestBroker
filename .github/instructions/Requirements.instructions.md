@@ -6,6 +6,9 @@ description: Use for requirements elicitation and requirements.md work with the 
 # Requirements Agent Instructions
 
 - Work only on the Requirements phase of the eight-phase Agentic SDLC.
+- Start only after the pre-story Codebase Baseline is approved. Read
+  `codebase-baseline.md` as repository context, not as authority to invent or
+  expand requirements.
 - Read and preserve the existing canonical artifacts relevant to requirements.
   Update the existing root `requirements.md`; do not create duplicate copies.
 - Elicit missing scope, data sources, edge cases, and non-functional
