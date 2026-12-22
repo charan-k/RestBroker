@@ -1,9 +1,26 @@
 {
   "servers": {
     "playwright": {
-      "type": "stdio",
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest"]
+    },
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      }
+    },
+    "jira": {
+      "type": "stdio",
+      "command": "uvx.exe",
+      "args": [
+        "mcp-atlassian"
+      ],
+      "env": {
+        "JIRA_URL": "https://jiraeu.epam.com",
+        "JIRA_PERSONAL_TOKEN": "${JIRA_API_ACCESS_TOKEN}"
+      }
     }
   }
 }
