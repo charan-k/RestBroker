@@ -6,8 +6,8 @@ through requirements, architecture, design review, implementation planning, impl
 verification, and PR creation, producing a traceable set of docs along the way.
 
 > **No story is hardcoded in the pipeline.** The Jira key (`<story-id>`) is supplied at runtime. Every agent,
-> instruction, skill, prompt, and script is parameterized. `docs/KAN-116/`, `app/`, and `tests/tasks.test.js`
-> are the output of running the pipeline for story KAN-116.
+> instruction, skill, prompt, and script is parameterized. For example, a run for
+> [EPMCDMETST-82039](https://jiraeu.epam.com/browse/EPMCDMETST-82039) uses `docs/EPMCDMETST-82039/`.
 
 ## Folder structure
 
@@ -19,7 +19,6 @@ verification, and PR creation, producing a traceable set of docs along the way.
   copilot-instructions.md       Repo-wide standards (CREATE framework, approval gates, MCP usage)
 .vscode/
   mcp.json                      MCP server connections (Jira + GitHub)
-app/                            To-Do app built for KAN-116 (index.html, app.js, tasks.js, storage.js, styles.css)
 docs/
   <story-id>/                   Created per run: stage artifacts 01-08 and pipeline-state.json
 hooks/                          Lifecycle hooks: pre-step, approval, post-step
@@ -77,7 +76,7 @@ agent.
 ## Running the pipeline
 
 1. Start with the `SDLC Pipeline Agent`, or run a stage's default prompt from `prompts/`, and give it the Jira
-   key (for example `KAN-116`).
+   key (for example `EPMCDMETST-82039`).
 2. The agent confirms the story exists, creates `docs/<story-id>/pipeline-state.json`, and runs stage 01.
 3. After each stage it stops. Reply `approved`, `rejected`, or `blocked` (with the approver and reason) to
    continue. Approval is never inferred, as defined in [hooks/02-approval-hook.md](hooks/02-approval-hook.md).
@@ -102,7 +101,7 @@ a repository or the GitHub MCP server.
 
 ```powershell
 npm test                                          # pipeline validation tests
-./tests/validate-story.ps1 -JiraId KAN-116        # checks docs 01-06 exist and code-review is approved
+./tests/validate-story.ps1 -JiraId EPMCDMETST-82039 # checks docs 01-06 exist and code-review is approved
 ```
 
 `validate-story.ps1` expects these filenames and the state key `code-review` in `pipeline-state.json`:
@@ -111,12 +110,6 @@ npm test                                          # pipeline validation tests
 The state must contain `"stages": { "code-review": { "approval": "approved" } }`.
 The validator checks file presence and this decision; it does not verify artifact contents or run project tests.
 The validation tests require Windows PowerShell on Windows or `pwsh` on other platforms.
-
-## KAN-116 To-Do app
-
-Open `app/index.html` in a browser. It is a static page with no build step: add a task with the button or
-Enter, tick the checkbox to mark it complete, and use the trash icon to delete it. Tasks are kept in the
-browser's `localStorage`.
 
 ## Connecting MCP
 

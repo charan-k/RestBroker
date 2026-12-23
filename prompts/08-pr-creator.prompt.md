@@ -2,7 +2,7 @@
 description: "Stage 08: create the GitHub pull request for an approved, verified story."
 agent: "PR Creator Agent"
 ---
-Run stage 08 for Jira story `${input:storyId:Jira key, e.g. KAN-116}`.
+Run stage 08 for Jira story `${input:storyId:Jira key, e.g. EPMCDMETST-82039}`.
 
 - Follow `instructions/08-pr-creator.instructions.md`, `skills/07-release-verification-skill.md`, and `skills/08-pr-creation-skill.md`.
 - Proceed only if `docs/<story-id>/07-verification-report.md` is approved.

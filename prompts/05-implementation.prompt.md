@@ -2,7 +2,7 @@
 description: "Stage 05: implement the approved plan locally and document results."
 agent: "Implementation Agent"
 ---
-Run stage 05 for Jira story `${input:storyId:Jira key, e.g. KAN-116}`.
+Run stage 05 for Jira story `${input:storyId:Jira key, e.g. EPMCDMETST-82039}`.
 
 - Follow `instructions/05-implementation.instructions.md` and `skills/05-local-implementation-skill.md`.
 - Proceed only if `docs/<story-id>/04-impl-plan.md` is approved.
