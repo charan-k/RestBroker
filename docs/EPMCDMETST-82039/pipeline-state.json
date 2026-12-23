@@ -1,6 +1,6 @@
 {
   "storyId": "EPMCDMETST-82039",
-  "currentStage": "pr-creator",
+  "currentStage": "completed",
   "stages": {
     "requirements": {
       "status": "approved",
@@ -15,7 +15,7 @@
     "implementation": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/05-implementation-summary.md", "updated": "2026-12-23T14:33:55+05:30" },
     "code-review": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/06-code-review.md", "updated": "2026-12-23T14:36:09+05:30" },
     "verification": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/07-verification-report.md", "updated": "2026-12-23T14:39:32+05:30" },
-    "pr-creator": { "status": "blocked", "approval": "blocked", "approver": "pipeline", "artifact": "docs/EPMCDMETST-82039/08-pr-summary.md", "updated": "2026-12-23T14:39:53+05:30" }
+    "pr-creator": { "status": "completed", "approval": "approved", "approver": "Charan-Kumar_epam", "artifact": "docs/EPMCDMETST-82039/08-pr-summary.md", "githubConfirmed": false, "updated": "2026-12-23T15:28:52+05:30" }
   },
   "history": [
     {
@@ -80,6 +80,16 @@
       "evidence": "docs/EPMCDMETST-82039/07-verification-report.md",
       "timestamp": "2026-12-23T14:39:32+05:30",
       "nextAgent": "PR Creator Agent"
+    },
+    {
+      "stage": "pr-creator",
+      "decision": "approved",
+      "approver": "Charan-Kumar_epam",
+      "rationale": "User stated they raised the PR and asked to mark pr-creator approved. User-attested only; GitHub MCP found no PR for this story (only closed PR #1 for EPMCDMETST-66948). User-provided reference is commit 930cce01447df78293482a9bfa6f8db814da1d97.",
+      "evidence": "docs/EPMCDMETST-82039/08-pr-summary.md; https://github.com/charan-k/RestBroker/commit/930cce01447df78293482a9bfa6f8db814da1d97",
+      "githubConfirmed": false,
+      "timestamp": "2026-12-23T15:25:53+05:30",
+      "nextAgent": "none"
     }
   ]
 }
