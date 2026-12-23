@@ -34,3 +34,9 @@
 - Status: completed (user-directed; GitHub confirmation of the PR still outstanding)
 - Requested by: Charan-Kumar_epam
 - Timestamp: 2026-12-23T15:28:52+05:30
+
+## GitHub confirmation
+- PR: https://github.com/charan-k/RestBroker/pull/2 (open), confirmed via GitHub MCP at 2026-12-23T15:33:00+05:30.
+- Head: `EPMCDMETST-82039` at `930cce01447df78293482a9bfa6f8db814da1d97`; base: `main` at `caeb73bcd7b086ed9be4c36115768144abe78be4` (parent of the story commit).
+- The `main` and `EPMCDMETST-82039` branches were created on origin for this PR. The repository default branch remains `my-local-code`.
+- This supersedes the earlier "no PR" and "not GitHub-confirmed" notes.

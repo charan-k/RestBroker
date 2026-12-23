@@ -15,7 +15,7 @@
     "implementation": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/05-implementation-summary.md", "updated": "2026-12-23T14:33:55+05:30" },
     "code-review": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/06-code-review.md", "updated": "2026-12-23T14:36:09+05:30" },
     "verification": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/07-verification-report.md", "updated": "2026-12-23T14:39:32+05:30" },
-    "pr-creator": { "status": "completed", "approval": "approved", "approver": "Charan-Kumar_epam", "artifact": "docs/EPMCDMETST-82039/08-pr-summary.md", "githubConfirmed": false, "updated": "2026-12-23T15:28:52+05:30" }
+    "pr-creator": { "status": "completed", "approval": "approved", "approver": "Charan-Kumar_epam", "artifact": "docs/EPMCDMETST-82039/08-pr-summary.md", "githubConfirmed": true, "prUrl": "https://github.com/charan-k/RestBroker/pull/2", "updated": "2026-12-23T15:33:00+05:30" }
   },
   "history": [
     {
@@ -89,6 +89,16 @@
       "evidence": "docs/EPMCDMETST-82039/08-pr-summary.md; https://github.com/charan-k/RestBroker/commit/930cce01447df78293482a9bfa6f8db814da1d97",
       "githubConfirmed": false,
       "timestamp": "2026-12-23T15:25:53+05:30",
+      "nextAgent": "none"
+    },
+    {
+      "stage": "pr-creator",
+      "decision": "confirmed",
+      "approver": "Charan-Kumar_epam",
+      "rationale": "PR created at user's request from EPMCDMETST-82039 (930cce0) into main (caeb73b).",
+      "evidence": "https://github.com/charan-k/RestBroker/pull/2",
+      "githubConfirmed": true,
+      "timestamp": "2026-12-23T15:33:00+05:30",
       "nextAgent": "none"
     }
   ]
