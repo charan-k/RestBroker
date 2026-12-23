@@ -1,0 +1,85 @@
+{
+  "storyId": "EPMCDMETST-82039",
+  "currentStage": "pr-creator",
+  "stages": {
+    "requirements": {
+      "status": "approved",
+      "approval": "approved",
+      "approver": "cHARAN",
+      "artifact": "docs/EPMCDMETST-82039/01-requirements.md",
+      "updated": "2026-12-23T14:23:23+05:30"
+    },
+    "architecture": { "status": "approved", "approval": "approved", "approver": "CHARAN", "artifact": "docs/EPMCDMETST-82039/02-architecture.md", "updated": "2026-12-23T14:25:36+05:30" },
+    "design-review": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/03-design-review.md", "updated": "2026-12-23T14:27:11+05:30" },
+    "implementation-planner": { "status": "approved", "approval": "approved", "approver": "Charan", "artifact": "docs/EPMCDMETST-82039/04-impl-plan.md", "updated": "2026-12-23T14:30:34+05:30" },
+    "implementation": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/05-implementation-summary.md", "updated": "2026-12-23T14:33:55+05:30" },
+    "code-review": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/06-code-review.md", "updated": "2026-12-23T14:36:09+05:30" },
+    "verification": { "status": "approved", "approval": "approved", "approver": "charan", "artifact": "docs/EPMCDMETST-82039/07-verification-report.md", "updated": "2026-12-23T14:39:32+05:30" },
+    "pr-creator": { "status": "blocked", "approval": "blocked", "approver": "pipeline", "artifact": "docs/EPMCDMETST-82039/08-pr-summary.md", "updated": "2026-12-23T14:39:53+05:30" }
+  },
+  "history": [
+    {
+      "stage": "requirements",
+      "decision": "approved",
+      "approver": "cHARAN",
+      "rationale": "OK",
+      "evidence": "docs/EPMCDMETST-82039/01-requirements.md",
+      "timestamp": "2026-12-23T14:23:23+05:30",
+      "nextAgent": "Architecture Agent"
+    },
+    {
+      "stage": "architecture",
+      "decision": "approved",
+      "approver": "CHARAN",
+      "rationale": "ok",
+      "evidence": "docs/EPMCDMETST-82039/02-architecture.md",
+      "timestamp": "2026-12-23T14:25:36+05:30",
+      "nextAgent": "Design Review Agent"
+    },
+    {
+      "stage": "design-review",
+      "decision": "approved",
+      "approver": "charan",
+      "rationale": "ok",
+      "evidence": "docs/EPMCDMETST-82039/03-design-review.md",
+      "timestamp": "2026-12-23T14:27:11+05:30",
+      "nextAgent": "Implementation Planner Agent"
+    },
+    {
+      "stage": "implementation-planner",
+      "decision": "approved",
+      "approver": "Charan",
+      "rationale": "Ok",
+      "evidence": "docs/EPMCDMETST-82039/04-impl-plan.md",
+      "timestamp": "2026-12-23T14:30:34+05:30",
+      "nextAgent": "Implementation Agent"
+    },
+    {
+      "stage": "implementation",
+      "decision": "approved",
+      "approver": "charan",
+      "rationale": "ok",
+      "evidence": "docs/EPMCDMETST-82039/05-implementation-summary.md",
+      "timestamp": "2026-12-23T14:33:55+05:30",
+      "nextAgent": "Code Review Agent"
+    },
+    {
+      "stage": "code-review",
+      "decision": "approved",
+      "approver": "charan",
+      "rationale": "ok",
+      "evidence": "docs/EPMCDMETST-82039/06-code-review.md",
+      "timestamp": "2026-12-23T14:36:09+05:30",
+      "nextAgent": "Verification Agent"
+    },
+    {
+      "stage": "verification",
+      "decision": "approved",
+      "approver": "charan",
+      "rationale": "ok",
+      "evidence": "docs/EPMCDMETST-82039/07-verification-report.md",
+      "timestamp": "2026-12-23T14:39:32+05:30",
+      "nextAgent": "PR Creator Agent"
+    }
+  ]
+}

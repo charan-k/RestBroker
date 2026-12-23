@@ -26,7 +26,8 @@ instructions/                   Detailed rules per agent (00-08), referenced by 
 prompts/                        Default prompt per agent (00-08)
 skills/                         Reusable capabilities used by agents (see table below)
 tests/
-  validate-story.test.js        Unit tests for the pipeline validation script (node --test)
+  todo.test.js                  Public to-do module behavior tests (node --test)
+  todo-store.test.js            Internal store isolation and exhaustion tests
   validate-story.ps1            Pipeline validation script: -JiraId <KEY>
 package.json                    `npm test` runs the unit tests
 .token-optimization.md          Notes on keeping the pipeline cheap on tokens
@@ -100,7 +101,7 @@ a repository or the GitHub MCP server.
 ## Validation and tests
 
 ```powershell
-npm test                                          # pipeline validation tests
+npm test                                          # local Node.js behavioral tests
 ./tests/validate-story.ps1 -JiraId EPMCDMETST-82039 # checks docs 01-06 exist and code-review is approved
 ```
 
@@ -109,7 +110,29 @@ npm test                                          # pipeline validation tests
 `05-implementation-summary.md`, `06-code-review.md`.
 The state must contain `"stages": { "code-review": { "approval": "approved" } }`.
 The validator checks file presence and this decision; it does not verify artifact contents or run project tests.
-The validation tests require Windows PowerShell on Windows or `pwsh` on other platforms.
+The structural validator requires Windows PowerShell on Windows or `pwsh` on other platforms. No automated
+validator unit test is currently present.
+
+## Local to-do module
+
+The supported runtime is Node.js 24. The synchronous CommonJS API uses only Node.js built-ins:
+
+```js
+const todo = require('./src/todo');
+const task = todo.addTask('Buy milk');
+todo.completeTask(task.id);
+console.log(todo.listTasks('done')); // { tasks: [...], message: null }
+todo.deleteTask(task.id);           // undefined
+```
+
+`addTask(title)` and `completeTask(id)` return task snapshots. `listTasks(filter)` accepts omitted/undefined,
+`all`, `pending`, or `done` and returns `{ tasks, message }`; an empty result has `message: 'No tasks'`.
+Invalid inputs throw the exported `ValidationError`; unknown nonnegative integer IDs (including zero) throw
+the exported `NotFoundError` with message `Not Found`. Titles must be nonblank strings and retain whitespace.
+IDs start at 1, increase without reuse within each loaded module instance, and are lost with the in-memory
+state on restart. Once safe integer IDs are exhausted, adding throws `RangeError`. Instances are independent;
+there is no persistence or public reset. Store growth is unbounded and can exhaust memory. Titles are untrusted
+plain text; any future rendering must apply context-appropriate output encoding. There is no UI or database.
 
 ## Connecting MCP
 
