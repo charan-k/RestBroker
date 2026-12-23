@@ -27,7 +27,7 @@ instructions/                   Detailed rules per agent (00-08), referenced by 
 prompts/                        Default prompt per agent (00-08)
 skills/                         Reusable capabilities used by agents (see table below)
 tests/
-  tasks.test.js                 Unit tests for the KAN-116 app (node --test)
+  validate-story.test.js        Unit tests for the pipeline validation script (node --test)
   validate-story.ps1            Pipeline validation script: -JiraId <KEY>
 package.json                    `npm test` runs the unit tests
 .token-optimization.md          Notes on keeping the pipeline cheap on tokens
@@ -101,13 +101,16 @@ a repository or the GitHub MCP server.
 ## Validation and tests
 
 ```powershell
-npm test                                          # unit tests in tests/tasks.test.js
+npm test                                          # pipeline validation tests
 ./tests/validate-story.ps1 -JiraId KAN-116        # checks docs 01-06 exist and code-review is approved
 ```
 
 `validate-story.ps1` expects these filenames and the state key `code-review` in `pipeline-state.json`:
 `01-requirements.md`, `02-architecture.md`, `03-design-review.md`, `04-impl-plan.md`,
 `05-implementation-summary.md`, `06-code-review.md`.
+The state must contain `"stages": { "code-review": { "approval": "approved" } }`.
+The validator checks file presence and this decision; it does not verify artifact contents or run project tests.
+The validation tests require Windows PowerShell on Windows or `pwsh` on other platforms.
 
 ## KAN-116 To-Do app
 
